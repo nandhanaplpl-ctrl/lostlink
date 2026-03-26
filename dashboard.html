@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LostLink</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; font-family: 'Segoe UI'; }
+
+/* BACKGROUND */
+body {
+    background: linear-gradient(135deg, #43cea2, #185a9d);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* HEADER */
+.header {
+    color: white;
+    font-size: 28px;
+    margin: 20px;
+}
+
+/* MAIN CARD */
+.main {
+    width: 850px;
+    display: flex;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+/* LEFT */
+.left {
+    width: 50%;
+    padding: 30px;
+}
+
+.left h2 {
+    color: #185a9d;
+}
+
+/* INPUTS */
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #43cea2, #2bbbad);
+    border: none;
+    border-radius: 25px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+/* RIGHT */
+.right {
+    width: 50%;
+    background: linear-gradient(135deg, #43cea2, #185a9d);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* ITEMS */
+.items {
+    width: 850px;
+    margin-top: 20px;
+}
+
+/* SEARCH */
+.search {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+/* ITEM CARD */
+.item-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+.item-card img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* FOOTER */
+.footer {
+    color: white;
+    margin: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">🔍 LostLink</div>
+
+<div class="main">
+
+<!-- LEFT -->
+<div class="left">
+    <h2>Add Item</h2>
+
+    <input id="name" placeholder="Item Name">
+
+    <select id="type">
+        <option>Lost</option>
+        <option>Found</option>
+    </select>
+
+    <input id="location" placeholder="Location">
+
+    <textarea id="description" placeholder="Description"></textarea>
+
+    <input type="file" id="image">
+
+    <button onclick="addItem()">Submit</button>
+    <button onclick="clearAll()">Clear All</button>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+    <div>
+        <h2>LostLink</h2>
+        <p>Find and recover lost items easily</p>
+    </div>
+</div>
+
+</div>
+
+<!-- ITEMS -->
+<div class="items">
+    <input class="search" id="search" placeholder="Search..." onkeyup="searchItem()">
+    <div id="itemsList"></div>
+</div>
+
+<div class="footer">© 2026 LostLink</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("items")) || [];
+displayItems();
+
+// ADD ITEM
+function addItem() {
+    const name = document.getElementById("name").value;
+    const type = document.getElementById("type").value;
+    const location = document.getElementById("location").value;
+    const description = document.getElementById("description").value;
+    const file = document.getElementById("image").files[0];
+
+    if (!name || !location) {
+        alert("Fill required fields");
+        return;
+    }
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            saveItem(reader.result);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        saveItem("");
+    }
+}
+
+// SAVE ITEM
+function saveItem(imageData) {
+    const item = {
+        name: document.getElementById("name").value,
+        type: document.getElementById("type").value,
+        location: document.getElementById("location").value,
+        description: document.getElementById("description").value,
+        image: imageData
+    };
+
+    items.push(item);
+    localStorage.setItem("items", JSON.stringify(items));
+
+    displayItems();
+    clearInputs();
+}
+
+// DISPLAY
+function displayItems() {
+    const list = document.getElementById("itemsList");
+    list.innerHTML = "";
+
+    if (items.length === 0) {
+        list.innerHTML = "<p>No items yet 🚫</p>";
+        return;
+    }
+
+    items.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+
+        div.innerHTML = `
+            <b>${item.name}</b> (${item.type})<br>
+            📍 ${item.location}<br>
+            ${item.description}<br>
+            ${item.image ? `<img src="${item.image}">` : ""}
+            <button onclick="deleteItem(${index})">Delete</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+// DELETE
+function deleteItem(index) {
+    items.splice(index, 1);
+    localStorage.setItem("items", JSON.stringify(items));
+    displayItems();
+}
+
+// CLEAR ALL
+function clearAll() {
+    if (confirm("Delete all items?")) {
+        items = [];
+        localStorage.removeItem("items");
+        displayItems();
+    }
+}
+
+// SEARCH
+function searchItem() {
+    const value = document.getElementById("search").value.toLowerCase();
+    const cards = document.querySelectorAll(".item-card");
+
+    cards.forEach(card => {
+        card.style.display =
+            card.innerText.toLowerCase().includes(value) ? "" : "none";
+    });
+}
+
+// CLEAR INPUTS
+function clearInputs() {
+    document.getElementById("name").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("image").value = "";
+}
+</script>
+
+</body>
+</html>
